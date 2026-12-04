@@ -30,18 +30,34 @@ function showToast(msg, type = 'info') {
   setTimeout(() => el.remove(), 3600);
 }
 
+const isStaticHost = window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:';
+
 async function api(url, options = {}) {
+  if (isStaticHost && typeof window.localApi === 'function') {
+    return window.localApi(url, options);
+  }
   const opts = { ...options };
   if (opts.body && !(opts.body instanceof FormData) && typeof opts.body === 'object') {
     opts.headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
     opts.body = JSON.stringify(opts.body);
   }
-  const res = await fetch(url, opts);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+  try {
+    const res = await fetch(url, opts);
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json') && typeof window.localApi === 'function') {
+      return window.localApi(url, options);
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
+  } catch (err) {
+    if (err.name === 'TypeError' && typeof window.localApi === 'function') {
+      return window.localApi(url, options);
+    }
+    throw err;
   }
-  return data;
 }
 
 function openModal(title, html) {
@@ -1045,7 +1061,7 @@ async function renderDocuments(main) {
                   <td><span class="badge badge-info">${escapeHtml(d.doc_type)}</span></td>
                   <td>${escapeHtml(d.doc_number)}</td>
                   <td>${escapeHtml(d.expiry_date || 'N/A')}</td>
-                  <td><a href="/api/documents/${d.id}/file" target="_blank">${escapeHtml(d.file_name)}</a></td>
+                  <td><a href="${escapeHtml(d.data_url || `/api/documents/${d.id}/file`)}" target="_blank">${escapeHtml(d.file_name)}</a></td>
                   <td><button class="btn btn-danger btn-sm del-doc" data-id="${d.id}">Delete</button></td>
                 </tr>`
                 )
