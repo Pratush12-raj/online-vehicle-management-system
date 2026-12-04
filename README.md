@@ -1,7 +1,7 @@
 # Online Vehicle Management System
 
 A full-stack **Online Vehicle Management System** built with **Node.js**, **SQLite (`node:sqlite`)**, **HTML**, **CSS**, and **JavaScript**.
-
+Live Demo: https://pratush12-raj.github.io/online-vehicle-management-system/
 ## Features
 
 - **User Registration & Authentication**: Secure registration, login, and role-based access (`user` / `admin`) using `scrypt` password hashing and `HttpOnly` signed session cookies.
