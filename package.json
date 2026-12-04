@@ -1,0 +1,11 @@
+{
+  "name": "online-vehicle-management-system",
+  "version": "1.1.0",
+  "description": "Online Vehicle Management System implementing SRS v1.1 and Vehicle Sales Management DFDs (Level 0, 1, 2).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Pratush Raj",
+  "license": "MIT"
+}
